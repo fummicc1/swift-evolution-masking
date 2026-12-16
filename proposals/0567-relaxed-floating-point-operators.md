@@ -3,9 +3,10 @@
 * Proposal: [SE-0567](0567-relaxed-floating-point-operators.md)
 * Authors: [Steve Canon](https://github.com/stephentyrone)
 * Review Manager: [John McCall](https://github.com/rjmccall)
-* Status: **Active Review (November 17...December 1, 2026)**
+* Status: **Accepted with modifications**
 * Implementation: [swiftlang/swift#92991](https://github.com/swiftlang/swift/pull/92991)
-* Review: ([pitch](https://forums.swift.org/t/relaxed-floating-point-operators/90050)) ([review](https://forums.swift.org/t/se-0567-relaxed-floating-point-operators/90842))
+* Previous Revision: [1](https://github.com/swiftlang/swift-evolution/blob/8e36ff3d7cc10ed59336f664cb4c6b6d848c7beb/proposals/0567-relaxed-floating-point-operators.md)
+* Review: ([pitch](https://forums.swift.org/t/relaxed-floating-point-operators/90050)) ([review](https://forums.swift.org/t/se-0567-relaxed-floating-point-operators/90842)) ([acceptance](https://forums.swift.org/t/accepted-se-0567-relaxed-floating-point-operators/91743))
 
 ## Summary of changes
 Define operators on floating-point types that permit the compiler to apply "normal" algebraic transformations that make it easier for users to explicitly trade-off bitwise reproducibility for improved performance.
@@ -158,6 +159,8 @@ For these reasons, we definitely would not want these operators to be the defaul
 We introduce six new protocol requirements for types conforming to `FloatingPoint`: the operators `&+`, `&-`, `&*`, `&+=`, `&-=`, and `&*=`. These operators have default implementations that simply delegate to the usual "strict" floating-point operators.
 
 For each of the concrete floating-point types in the standard library, we provide an implementation that uses the newly-introduced `f[op]_relaxed` builtins, which expand to `fadd`, `fsub`, or `fmul` LLVM IR nodes with the "reassociate", "contract" and "no signed zeros" flags set. These license the compiler to reassociate expressions and form fused multiply-adds fairly generally.
+
+We also define the same operators on `SIMD<Scalar>` when `Scalar: FloatingPoint`. These operators are slightly less important on SIMD than they are on scalar types, because we don't need to license autovectorization for code that is already vectorized, but they still enable adaptive FMA formation, which is quite valuable in and of itself.
 
 ## Source compatibility
 
